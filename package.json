@@ -1,0 +1,15 @@
+{
+  "name": "plant-observation-prototype",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node scripts/serve.mjs",
+    "build:pages": "node scripts/build-pages.mjs",
+    "test": "node --test tests/*.test.js",
+    "test:db": "node tests/database-check.mjs",
+    "build:demo": "node scripts/build-offline.mjs demo.html"
+  },
+  "engines": { "node": ">=22" },
+  "devDependencies": { "@electric-sql/pglite": "0.6.4" }
+}

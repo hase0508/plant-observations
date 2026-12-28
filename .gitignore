@@ -1,0 +1,16 @@
+.env
+.env.*
+!.env.example
+node_modules/
+.supabase/
+supabase/.temp/
+*.log
+test-results/
+frontend/js/config.local.js
+scripts/config.local.json
+dist/
+*.dpapi
+*.pid
+*.zip
+.wrangler/
+demo.html

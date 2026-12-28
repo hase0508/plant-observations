@@ -1,0 +1,9 @@
+project_id = "plant-observation"
+
+# The gateway checks the user JWT; handlers also validate it through Supabase Auth.
+[functions.identify]
+verify_jwt = true
+[functions.publish]
+verify_jwt = true
+[functions.delete-observation]
+verify_jwt = true
