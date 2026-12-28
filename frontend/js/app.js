@@ -332,7 +332,7 @@ function renderAccount() {
 }
 
 function renderDisplay() {
-  return wrap(back() + heading("Display & language") + '<section class="form-card"><h2>Language</h2><p>English is the current interface language.</p><p class="notice">日本語への対応は大会終了後の拡張候補です。</p></section>', true);
+  return wrap(back() + heading("Display & language") + '<section class="form-card"><h2>Language</h2><p>English</p></section>', true);
 }
 
 function renderPrivacy() {

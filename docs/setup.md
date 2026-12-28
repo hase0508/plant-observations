@@ -5,11 +5,11 @@
 | 設定 | 実施状況 |
 | --- | --- |
 | Supabase開発用プロジェクト | `plant-observations-dev` |
-| PostgreSQL初期マイグレーション | CLIの `db push` で適用済み |
-| Edge Functions | `identify`、`publish`、`delete-observation` を配置済み |
+| PostgreSQL | CLIの `db push` で全マイグレーションを適用 |
+| Edge Functions | `identify`、`publish`、`delete-observation`、`judge-identify` |
 | Pl@ntNet | 無料プランのAPIキーをSupabaseのSecretsに登録済み |
-| APP_ORIGIN | 開発時のlocalhostと、確認用の一時URLを使用。公開時に更新 |
-| Auth Site URL | `http://localhost:4173` |
+| APP_ORIGIN | `https://plant-observations.pages.dev` |
+| Auth Site URL | `https://plant-observations.pages.dev` |
 | フロントの公開用キー | このPCの `scripts/config.local.json` に設定済み |
 
 開発アプリは [http://localhost:4173](http://localhost:4173/) で起動できます。アプリ内でアカウント作成する場合、Supabase組織に登録したメールアドレスを使うと標準メール送信サービスによる確認が可能です。一般のユーザーにメール確認を提供するには公開前にカスタムSMTP等を設定する必要があります。[Supabaseメール送信ガイド](https://supabase.com/docs/guides/auth/auth-smtp)
@@ -38,16 +38,18 @@ supabase db push
 supabase functions deploy identify
 supabase functions deploy publish
 supabase functions deploy delete-observation
+supabase functions deploy judge-identify --no-verify-jwt
 ```
 
-CLI 3.8.0以降なら、開発用プロジェクトを明示して管理API経由で接続できる。Dockerや直接PostgreSQL接続が使えない場合の例（新規プロジェクトに限る）。
+CLI 3.8.0以降なら、開発用プロジェクトを明示して管理API経由で接続できる。Dockerが使えない場合は以下の手順で全マイグレーションを適用する。
 
 ```powershell
-supabase db query --remote=YOUR_PROJECT_REF --file supabase/migrations/202612220001_initial.sql
+supabase db push --remote=YOUR_PROJECT_REF
 supabase functions deploy identify publish delete-observation --remote=YOUR_PROJECT_REF --use-api
+supabase functions deploy judge-identify --remote=YOUR_PROJECT_REF --use-api --no-verify-jwt
 ```
 
-この方法でSQLを直接適用した場合は、将来の `db push` と混在させる前にマイグレーション履歴を確認する。
+審査用識別は `APP_ORIGIN` に指定した本番サイト専用。SupabaseのSecretsに `JUDGE_RATE_SECRET` として32バイト以上のランダム値を登録する。匿名サインインは無効にする。
 
 実環境の変更を伴うので、接続先を確認してから実行する。npm版CLIの場合はコマンドの前に `npx` を付ける。DBマイグレーションには写真用バケット、RLS、公開ビュー・RPCも入っている。
 

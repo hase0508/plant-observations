@@ -27,9 +27,7 @@ export function checked<T>(result: { data: T; error: unknown }): T {
   return result.data;
 }
 
-export async function authenticate(request: Request) {
-  const token = request.headers.get("authorization")?.match(/^Bearer (.+)$/i)?.[1];
-  if (!token) throw new ApiError("Sign in to continue.", 401);
+export function serverClient() {
   const url = Deno.env.get("SUPABASE_URL");
   const secretKeys = Deno.env.get("SUPABASE_SECRET_KEYS");
   let secret = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
@@ -37,7 +35,13 @@ export async function authenticate(request: Request) {
     try { secret = JSON.parse(secretKeys).default || secret; } catch { /* legacy fallback */ }
   }
   if (!url || !secret) throw new ApiError("Server configuration is incomplete.", 503);
-  const admin = createClient(url, secret, { auth: { persistSession: false, autoRefreshToken: false } });
+  return createClient(url, secret, { auth: { persistSession: false, autoRefreshToken: false } });
+}
+
+export async function authenticate(request: Request) {
+  const token = request.headers.get("authorization")?.match(/^Bearer (.+)$/i)?.[1];
+  if (!token) throw new ApiError("Sign in to continue.", 401);
+  const admin = serverClient();
   // The trusted user ID comes only from Supabase Auth.
   const { data, error } = await admin.auth.getUser(token);
   if (error || !data.user) throw new ApiError("Your session has expired. Please sign in again.", 401);

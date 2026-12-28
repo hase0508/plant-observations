@@ -10,7 +10,7 @@ await db.exec(`
   create role service_role bypassrls;
   create schema auth;
   create schema storage;
-  create table auth.users(id uuid primary key, is_anonymous boolean not null default false);
+  create table auth.users(id uuid primary key, is_anonymous boolean not null default false, created_at timestamptz default now());
   create function auth.jwt() returns jsonb language sql stable as
     $$ select coalesce(nullif(current_setting('request.jwt.claims', true), ''), '{}')::jsonb $$;
   create function auth.uid() returns uuid language sql stable as
@@ -101,6 +101,19 @@ await db.exec("reset role; reset request.jwt.claims");
 await query("update auth.users set is_anonymous=false where id=$1", [guest]);
 assert.equal(await scalar("select count(*)::int from public.profiles where id=$1", [guest]), 1);
 console.log("PASS anonymous restrictions and profile on conversion");
+// Execute the scheduled SQL against fixtures, without requiring the pg_cron extension.
+const cleanup = await readFile(new URL("../supabase/migrations/202612220006_guest_cleanup.sql", import.meta.url), "utf8");
+const job = cleanup.split("$job$")[1];
+const oldGuest = crypto.randomUUID();
+const recentGuest = crypto.randomUUID();
+await query("insert into auth.users(id,is_anonymous,created_at) values($1,true,now()-interval '31 days'),($2,true,now()-interval '29 days')", [oldGuest,recentGuest]);
+await query("update auth.users set created_at=now()-interval '31 days' where id=$1", [guest]);
+await db.exec("insert into public.rate_limits values('judge:old',current_date-10,1),('judge:recent',current_date,1)");
+await db.exec(job);
+assert.equal(await scalar("select count(*)::int from auth.users where id=$1", [oldGuest]), 0);
+assert.equal(await scalar("select count(*)::int from auth.users where id in ($1,$2)", [recentGuest,guest]), 2);
+assert.equal(await scalar("select count(*)::int from public.rate_limits where scope like 'judge:%'"), 1);
+console.log("PASS guest cleanup preserves recent and converted accounts");
 assert.equal(await scalar("select public.consume_quota('test',2)"), true);
 assert.equal(await scalar("select public.consume_quota('test',2)"), true);
 assert.equal(await scalar("select public.consume_quota('test',2)"), false);

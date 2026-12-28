@@ -1,6 +1,6 @@
 # GitHubとCloudflare Pagesの公開手順
 
-現在は公開準備段階。GitHubへのpushとCloudflare Pagesへのデプロイは公開の承認を得てから行う。
+公開先は [GitHub](https://github.com/hase0508/plant-observations)、[通常版](https://plant-observations.pages.dev/)、[審査版](https://plant-observations.pages.dev/?demo=1)。mainへのpushでPagesが通常版と審査版を再ビルドする。
 
 ## 1. 公開する内容
 
@@ -18,7 +18,7 @@ Cloudflareのアカウントを作成し、Workers & PagesからPagesのGit連�
 
 | 項目 | 設定 |
 | --- | --- |
-| プロジェクト名候補 | plant-observations |
+| プロジェクト名 | plant-observations |
 | 本番ブランチ | main |
 | フレームワーク | None |
 | ルート | リポジトリ直下 |
@@ -35,15 +35,17 @@ Cloudflareのアカウントを作成し、Workers & PagesからPagesのGit連�
 
 Pagesで確定したHTTPSのURLをAuthのSite URLとRedirect URLsに登録する。Edge Functionsの `APP_ORIGIN` は末尾のスラッシュを除くオリジンに設定する。以前の一時URLは許可一覧から外す。
 
-標準メール送信は組織メンバー宛に制限される。一般ユーザーや審査員が新規登録する場合はカスタムSMTPを設定してから、新しいメールアドレスで確認リンクの到達とログインを試す。
+標準メール送信は組織メンバー宛に制限される。一般ユーザーが新規登録する場合はカスタムSMTPを設定してから、新しいメールアドレスで確認リンクの到達とログインを試す。審査版にはメール登録は不要。
 
 ## 5. 審査員向けリンク
 
 通常版のURLに `?demo=1` を付ける。ログイン画面を表示せず、例示用の地図と端末内の図鑑を開く。写真、投稿、位置、いいね、お気に入り、フィードバックは審査用のIndexedDBに保存する。通常版のアカウントとセッションは共有しない。Camera → Use a sample plant photo → Identify plant では例示結果を使う。実写真の識別を選んだ時だけ画像を送信する。
 
-実写真の識別を有効化する前に、`202612220005_judge_access.sql` を適用し、更新版のidentify、publish、delete-observationをデプロイする。続いてSupabase Authの匿名サインインを有効化する。匿名セッションは公開投稿を作成できず、識別候補のみを取得する。識別は匿名ユーザーごとに1日5回、全ゲストの合計で1日50回まで。匿名ユーザーの定期削除と、不正利用を抑えるCAPTCHAの導入を公開前に確認する。[Supabase匿名認証](https://supabase.com/docs/guides/auth/auth-anonymous)
+Supabase Authの匿名サインインは無効にする。実写真は `judge-identify` に送信し、候補だけを返す。識別の上限は接続元ごとにUTCの1日5回、審査版全体で50回、通常版を含めて450回。接続元はサーバーで日別のハッシュに変換して利用する。共有ネットワークでは同じ枠を使う場合がある。日別ハッシュを含む利用回数は7日を過ぎると削除する。
 
-公開前はこのPCで `outputs/Start-Judge-Preview.cmd` を起動する。PC内のプレビューは匿名認証に代えて開発者アカウントの識別処理を使う。終了はCtrl+C。
+毎日03:15 UTCに `plant-guest-cleanup` が実行される。作成から30日超の匿名ユーザーのうち、公開プロフィールを持たないものを削除する。通常アカウント、登録済みプロフィールと端末内の記録は対象外。[Supabase Cron](https://supabase.com/docs/guides/cron)
+
+このPCで `outputs/Start-Judge-Preview.cmd` を起動すると、開発者アカウントの識別処理を使うローカル版を確認できる。終了はCtrl+C。公開版を確認する場合は実際の審査版URLを開く。
 
 ## 6. 公開後の確認
 

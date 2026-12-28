@@ -1,115 +1,87 @@
-# Plant observations · CrackleHacks 2026
+# Plant Observations · CrackleHacks 2026
 
-An observation platform that helps people photograph plants, identify possible species, and explore records on a map. The working title is descriptive until the project owner chooses an official name.
+Photograph a plant, explore possible species, and record where you found it. Plant Observations combines a personal field guide with a community map. The map shows reported sightings, not population density or ecological change.
 
-## Current status / 現在の状況
+**[Try the judging demo — no sign-in required](https://plant-observations.pages.dev/?demo=1)** · [Community app](https://plant-observations.pages.dev/) · [Credits](docs/credits.md) · [Japanese setup guide](docs/setup.md)
 
-**Connected development MVP is working.** Live Pl@ntNet identification, authenticated publication, shared database reads, species information retrieval, and deletion were verified through both automated integration tests and Chrome. A self-contained offline demo also remains available.
+## Try the demo
 
-接続済み開発版では、本物の画像のAI識別、ログイン、共有データベースへの投稿、図鑑、地図、プロフィール、いいね、お気に入り、修正申請、削除を利用できます。オフラインデモのサンプル位置・画像・日時は架空で、明示的なデモ表示をしています。
+1. Open the judging link and select a map marker to explore an example observation.
+2. Open **Camera**. Choose a photo, take one, or select **Use a sample plant photo**.
+3. Select **Identify plant**. A real photo is sent to Pl@ntNet for candidate suggestions. Sample photos show a labeled example result without an API call.
+4. Select a candidate, enter a scientific name, or leave the plant unidentified. Adjust the map preview and optionally choose a location.
+5. Select **Save observation**. Open **Field guide** to review or remove it.
 
-### Run the connected app / オンライン接続済み開発版
+The demo stores observations, photos, likes, favorites, corrections and feedback in this browser. It does not create a Supabase account or publish records to the community. Real identification requires a connection. The demo accepts up to five identifications per network and 50 across all visitors per UTC day. Visitors on a shared network may share the same allowance.
 
-1. このPCでは配布フォルダの `Start-live-app.cmd` を起動する。別の環境では[接続ガイド](docs/setup.md)に従い公開設定を用意し、`node scripts/serve.mjs` を実行。
-2. Chromeで [http://localhost:4173](http://localhost:4173/) を開く。
-3. 上部の **Sign in** からアプリ専用アカウントを作成する。開発時はSupabase組織の登録メールアドレスを使用する（標準メール送信サービスの制限）。
-4. 確認メールのリンクから認証し、**Camera** → **Choose file** → **Identify plant** で実写真を識別する。
+## Community features and privacy
 
-SupabaseとPl@ntNetのサービスアカウントと、アプリの投稿者アカウントは個別の認証です。
+The community app supports email sign-in, shared observations, species pages, likes, favorites, profiles, correction requests and feedback. Public posts require an account and explicit confirmation. Supabase's default email service is limited to project team members. Configure custom SMTP for general registration.
 
-### Run the demo / デモ起動
+The browser re-encodes photos before upload, and the server strips JPEG metadata. The map uses the center of a 0.1° grid cell. Leave the location hidden for private places and sensitive species. Published photos and display names are public. Identification candidates are suggestions, not verified species records.
 
-審査員向けのログイン不要版は通常版のURLに `?demo=1` を付けて開きます。PC用の確認手順と実写真の識別に必要な設定は[公開ガイド](docs/deployment.md)を参照してください。
+## Run locally
 
-1. 配布された `Plant-observations-demo.html` をEdgeやChromeで開く。
-2. 下部の **Camera** → **Use a sample plant photo** → **Identify plant**。
-3. 候補を選び、**Choose on map** で概略地点を指定する。
-4. 公開内容の確認にチェックし **Save observation** を押す。
-5. 地図とField guideで記録を確認する。
+Use Node.js 22 or newer. The local demo needs no packages or credentials.
 
-この単一HTMLは外部サービスなしで起動します。サンプルの識別結果はライブAIの結果ではありません。ブラウザのIndexedDBにローカル保存するため、同じファイル・同じブラウザで再度開くと記録が残ります。
-
-### Development / 開発
-
-Node.js 22以降で次を実行します（外部依存のインストール不要）。現在の設定では開発用Supabaseへ接続します。
-
-```powershell
+```sh
 node scripts/serve.mjs
 ```
 
-ブラウザで [http://localhost:4173](http://localhost:4173/) を開いてください。起動用の `Start-local.ps1` も同じ処理を行います。
+Open [localhost:4173](http://localhost:4173/). Without project settings the server starts in demo mode. For a single offline HTML file, run `node scripts/build-offline.mjs demo.html` and open `demo.html`. The offline version uses example identification results.
 
-開発環境の制約でlocalhostへ到達できない場合は、同じソースから生成するオフライン版を使えます。
+For the connected app, set `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY` in the process environment, or create the ignored file `scripts/config.local.json`:
 
-```powershell
-node scripts/build-offline.mjs demo.html
+```json
+{
+  "supabaseUrl": "https://YOUR_PROJECT_REF.supabase.co",
+  "supabasePublishableKey": "YOUR_PUBLISHABLE_KEY"
+}
 ```
 
-### Test
+Only the Supabase publishable key belongs in the browser. Keep the Pl@ntNet key, Supabase service credentials, passwords and rate-limit secret on the server.
 
-```powershell
+## Deployment
+
+Cloudflare Pages builds the `main` branch with `node scripts/build-pages.mjs`, using the two public environment variables above. The output directory is `dist`. The public build excludes the local administrator and developer tools.
+
+For a new Supabase project, install the Supabase CLI, sign in, link the project and apply all migrations:
+
+```sh
+supabase login
+supabase link --project-ref YOUR_PROJECT_REF
+supabase db push
+supabase functions deploy identify
+supabase functions deploy publish
+supabase functions deploy delete-observation
+supabase functions deploy judge-identify --no-verify-jwt
+```
+
+Set the Edge Function secrets `PLANTNET_API_KEY`, `APP_ORIGIN` (the exact HTTPS site origin, without a trailing slash) and `JUDGE_RATE_SECRET` (at least 32 random bytes). Set the Auth Site URL and redirect allowlist to the deployed site. Disable anonymous sign-ins. Only `judge-identify` accepts requests without a user session. It validates images, restricts browser origins and applies server-side quotas before calling Pl@ntNet.
+
+Supabase Cron runs `plant-guest-cleanup` daily at 03:15 UTC. It removes legacy anonymous accounts older than 30 days that have no public profile. It also removes expired daily network quota records. Registered accounts and browser-local demo data are outside this cleanup.
+
+## Tests
+
+```sh
 node --test tests/core.test.js
+npm install
+npm run test:db
 ```
 
-PostgreSQLのマイグレーション・権限・集約などはPGliteを用いた再現テストも追加済みです。Nodeとnpmがある環境で `npm install`、`npm run test:db` を実行します。既に展開済みのPGliteがあれば `PGLITE_MODULE` 環境変数でモジュールの絶対パスを指定できます。
+The database tests use PGlite with mock Auth and Storage schemas. They check access rules, map grouping, moderation, quotas and the cleanup query. Run the live smoke test only against a dedicated test project.
 
-### Live services / 実際のAIとオンライン投稿
+## Project layout
 
-[接続ガイド](docs/setup.md) を参照してください。Supabase URLと公開用キーはローカル設定または環境変数から読み込みます。Pl@ntNetの秘密キーはSupabase Edge Function Secretsで管理します。
-
-### Deployment / 公開準備
-
-GitHubのソースからCloudflare Pagesで通常版をビルドする構成です。ビルドコマンドは `node scripts/build-pages.mjs`、出力先は `dist` です。公開設定と確認の手順は[公開ガイド](docs/deployment.md)にあります。
-
-## Technology stack
-
-- HTML, CSS, JavaScript ES modules
-- Leaflet 1.9.4, OpenStreetMap tiles and bundled Natural Earth base map
-- Supabase JS 2.121.0, PostgreSQL, Supabase Auth, Storage, Edge Functions
-- Pl@ntNet API for identification; Wikimedia for first-time species information
-- IndexedDB for the clearly labeled local demo
-- Node.js for the local server and unit tests
-
-## How it works / システム構成
-
-```mermaid
-flowchart LR
-  U[Browser] -->|area / filters| DB[(PostgreSQL)]
-  U -->|login| AUTH[Supabase Auth]
-  U -->|photo + JWT| F[Edge Functions]
-  F --> P[Pl@ntNet]
-  F -->|new species only| W[Wikipedia]
-  F --> DB
-  F --> S[Storage]
-  U -->|public photo| S
-  U --> M[Leaflet map]
-```
-
-デモ時は同じUIをIndexedDBにつなぎ、外部サービスを必要としない構成です。ソースは機能ごとに分かれています。
-
-| ファイル | 役割 |
+| Path | Purpose |
 | --- | --- |
-| `frontend/index.html`, `styles/app.css` | 共通UI、レスポンシブデザイン |
-| `frontend/js/app.js` | 画面遷移、フォーム、状態管理 |
-| `frontend/js/views.js`, `icons.js` | 写真カード・画面表示・アイコン |
-| `frontend/js/map.js`, `cluster.js` | 地図、範囲、ズーム別の種単位集約 |
-| `frontend/js/media.js` | カメラ、画像縮小・再エンコード、位置取得 |
-| `frontend/js/model.js` | 位置の概略化、期間、経験値計算 |
-| `frontend/js/demo-store.js` | ローカルの保存・検索・SNS処理 |
-| `frontend/js/remote-store.js` | Supabaseへの通信 |
-| `supabase/migrations/` | テーブル、RLS、SQL関数、種情報の再利用 |
-| `supabase/functions/` | 植物識別、投稿、削除のサーバー処理 |
-| `scripts/` | ローカルHTTPサーバー、単一HTML生成 |
-| `tests/` | 中核処理・SQLの振る舞いのテスト |
+| `frontend/` | English interface, Leaflet map, photo processing and browser storage |
+| `frontend/js/judge-store.js` | Local judging data and account-free photo identification |
+| `supabase/migrations/` | PostgreSQL schema, row-level security, moderation and scheduled cleanup |
+| `supabase/functions/` | Identification, publishing and deletion |
+| `scripts/` | Local server, offline export, Pages build and PC-only tools |
+| `tests/` | Unit, database and integration checks |
 
-## Documentation
+The local administrator panel requires a trusted PC, Supabase CLI access and the project settings above. It listens on loopback only. The Windows launchers and local credential files belong to the development environment and are not included in this repository.
 
-- [Architecture and implementation details / 技術設計](docs/architecture.md)
-- [Database and API / DB・通信仕様](docs/database-api.md)
-- [Setup / 外部サービス接続手順](docs/setup.md)
-- [Test results / テスト結果](docs/testing.md)
-- [Credits / 出典](docs/credits.md)
-- [AI usage / AI利用記録](docs/ai-usage.md)
-- [Submission draft / 応募文・デモ動画案](docs/submission.md)
-
-The observations are reports of what people recorded. They can help people explore plants and identify areas for further study. They cannot establish population density or ecological change without an appropriate sampling and validation process.
+[Architecture (Japanese)](docs/architecture.md) · [Deployment (Japanese)](docs/deployment.md) · [API and database](docs/database-api.md) · [Testing](docs/testing.md) · [AI usage](docs/ai-usage.md) · [Submission draft](docs/submission.md)

@@ -7,3 +7,5 @@ verify_jwt = true
 verify_jwt = true
 [functions.delete-observation]
 verify_jwt = true
+[functions.judge-identify]
+verify_jwt = false
