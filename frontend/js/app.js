@@ -215,7 +215,7 @@ async function renderDetail(id) {
 }
 
 async function renderSpecies(id) {
-  const selected = species.find(item => item.id === id);
+  const selected = store.judge ? await store.getSpecies(id) : species.find(item => item.id === id);
   if (!selected) return wrap(back() + empty("Species unavailable"));
   const observations = await store.listObservations({ speciesId: id, limit: 100 });
   const representative = [...observations].sort((a, b) => b.likes - a.likes)[0];

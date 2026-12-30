@@ -31,7 +31,7 @@ await writeFile(path.join(dist, "404.html"), '<!doctype html><html lang="en"><ti
 const csp = [
   "default-src 'self'", "script-src 'self'", "style-src 'self' 'unsafe-inline'",
   "img-src 'self' data: blob: https://tile.openstreetmap.org " + config.supabaseUrl,
-  "connect-src 'self' " + config.supabaseUrl, "media-src 'self' blob:",
+  "connect-src 'self' https://en.wikipedia.org " + config.supabaseUrl, "media-src 'self' blob:",
   "frame-ancestors 'none'", "object-src 'none'", "base-uri 'self'", "form-action 'self'",
 ].join("; ");
 await writeFile(path.join(dist, "_headers"), `/*

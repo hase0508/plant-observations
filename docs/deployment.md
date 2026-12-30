@@ -43,6 +43,8 @@ Pagesで確定したHTTPSのURLをAuthのSite URLとRedirect URLsに登録する
 
 Supabase Authの匿名サインインは無効にする。実写真は `judge-identify` に送信し、候補だけを返す。審査期間中の識別上限は接続元ごとにUTCの1日20回、審査版全体で50回、通常版を含めて450回。接続元はサーバーで日別のハッシュに変換して利用する。共有ネットワークでは同じ枠を使う場合がある。日別ハッシュを含む利用回数は7日を過ぎると削除する。
 
+審査版は学名を英語版Wikipediaに送信し、取得できた解説とリンクを端末に保存する。Cloudflare PagesのCSPは `connect-src` に `https://en.wikipedia.org` を許可する。
+
 毎日03:15 UTCに `plant-guest-cleanup` が実行される。作成から30日超の匿名ユーザーのうち、公開プロフィールを持たないものを削除する。通常アカウント、登録済みプロフィールと端末内の記録は対象外。[Supabase Cron](https://supabase.com/docs/guides/cron)
 
 このPCで `outputs/Start-Judge-Preview.cmd` を起動すると、開発者アカウントの識別処理を使うローカル版を確認できる。終了はCtrl+C。公開版を確認する場合は実際の審査版URLを開く。

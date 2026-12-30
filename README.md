@@ -12,7 +12,7 @@ No sign-in, installation, or API key required. Open the link in a browser on you
 
 **No photo handy?** Select **Use a sample plant photo** in step 1. The sample shows an example result. To try live identification, use your own photo.
 
-You can also explore the map right away. Select a marker to see a sighting or zoom in on a group. Filter by species or observation period.
+Open a saved observation to see a short description and **Read on Wikipedia** when an article is available. The demo looks up the scientific name in English Wikipedia and caches the result in your browser. You can also explore the map right away. Select a marker to see a sighting or zoom in on a group. Filter by species or observation period.
 
 ## What happens to your data?
 

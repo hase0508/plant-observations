@@ -72,6 +72,12 @@ export async function createDemoStore(name = DB_NAME) {
     mode: "demo",
     async getUser() { return (await read()).profiles.find(profile => profile.id === USER); },
     async listSpecies() { return (await read()).species; },
+    async saveSpeciesInfo(id, info) {
+      return write(state => {
+        const species = state.species.find(item => item.id === id);
+        if (species && !species.sourceUrl) Object.assign(species, info);
+      });
+    },
     async listObservations(filters = {}) {
       const state = await read();
       let result = filterObservations(state.observations, filters);

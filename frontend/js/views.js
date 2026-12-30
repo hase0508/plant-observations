@@ -37,7 +37,8 @@ export function badges(item) {
 
 export function sourceLink(item) {
   const src = safeLink(item.sourceUrl);
-  return src ? `<a class="text-button" href="${escape(src)}" target="_blank" rel="noopener noreferrer">Source / species information ${icon("arrow-right")}</a>` : "";
+  const label = src && new URL(src).hostname === "en.wikipedia.org" ? "Read on Wikipedia" : "Source / species information";
+  return src ? `<a class="text-button" href="${escape(src)}" target="_blank" rel="noopener noreferrer">${label} ${icon("arrow-right")}</a>` : "";
 }
 
 export function recentCard(item) {
