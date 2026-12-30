@@ -20,6 +20,7 @@ erDiagram
 | observations | 投稿者、種ID（未同定ならNULL）、写真パス、概略座標、観察日、投稿日、状態、識別スコア、いいね件数 |
 | likes / favorites | 観察IDとユーザーID。複合主キーにより同一ユーザーの重複を防止 |
 | correction_requests | 投稿に対する修正案と根拠、申請状態 |
+| feedback | 送信者、分類、件名、本文、送信日時。管理者が閲覧・削除する |
 | identification_sessions | 所有者、識別候補、検証済みの画像ハッシュ。クライアントから直接読めない |
 | rate_limits | 日ごとの回数制限 |
 | pending_photo_deletions | 削除処理が途中で失敗した際に再試行するための画像パス |
@@ -35,13 +36,17 @@ SQLの `claim_species` で正規化した学名または既知分類IDを照合�
 | 操作 | HTTP / URL | 主な内容 |
 | --- | --- | --- |
 | 識別 | POST /functions/v1/identify | multipart image（JPEG）、Bearer JWT → candidates、identificationId |
+| 審査版の識別 | POST /functions/v1/judge-identify | multipart image（JPEG）、公開用キー → candidates。ログイン不要。接続元ごとに1日20回、審査版全体で50回 |
 | 投稿 | POST /functions/v1/publish | multipart image、metadata JSON、JWT → id |
 | 削除 | POST /functions/v1/delete-observation | JSON id、JWT → deleted |
 | 地図 | POST /rest/v1/rpc/map_observations | bounds、zoom、species、期間 → groups、observations、species、limited |
 | 詳細・図鑑 | GET /rest/v1/observation_feed | ID、種、投稿者、ページなど → 公開可能な観察 |
 | プロフィール | POST /rest/v1/rpc/profile_stats | profile_id → 観察数、種数、XP、いいね数 |
 | いいね・お気に入り | POST / DELETE /rest/v1/likes、favorites | 本人の関係のみ |
-| 修正申請 | POST /rest/v1/correction_requests | observation_id、proposal、reason、requested_by |
+| 修正申請 | POST /rest/v1/correction_requests | observation_id、proposal、reason、requested_by、任意の proposed_name |
+| フィードバック | POST /rest/v1/feedback | id、sender_id、title、body、category |
+
+審査版では識別のみ上記の専用APIを使用し、観察、いいね、お気に入り、修正提案、フィードバックはブラウザに保存する。種の解説は学名を使って英語版Wikipediaから取得する。
 
 エラーは不正な入力400、未認証401、権限不備等403、対象なし404、データ容量413、回数制限429、その他サーバー障害500、外部サービス障害502、サービス未設定503、タイムアウト504。
 

@@ -7,7 +7,7 @@
 | Natural Earth | 1:50m country polygons and populated places; coordinates rounded to 0.001° | [Natural Earth](https://www.naturalearthdata.com/) · public domain; [country data](https://github.com/nvkelso/natural-earth-vector/blob/master/geojson/ne_50m_admin_0_countries.geojson), [populated places](https://github.com/nvkelso/natural-earth-vector/blob/master/geojson/ne_50m_populated_places_simple.geojson) |
 | Supabase JS | 2.121.0, data/auth client | [Supabase](https://supabase.com/) · MIT, included license |
 | Pl@ntNet | Plant species identification | [Pl@ntNet API](https://my.plantnet.org/) · API terms, provider credited in UI |
-| Wikipedia | Optional first-registration species extracts | [MediaWiki API](https://www.mediawiki.org/wiki/API:Main_page) · article link, license and attribution shown with stored extracts |
+| Wikipedia | Species extracts for community posts and local demo records | [MediaWiki API](https://www.mediawiki.org/wiki/API:Main_page) · article link, license and attribution shown with stored extracts |
 | PGlite | 0.6.4, local PostgreSQL tests only | [PGlite](https://pglite.dev/) · Apache-2.0 |
 | qrcode-generator | 1.4.4, local developer pairing QR codes | [Kazuhiko Arase's QR Code Generator](https://github.com/kazuhikoarase/qrcode-generator) · [MIT](https://github.com/kazuhikoarase/qrcode-generator/blob/master/LICENSE) |
 | pg_cron | Scheduled cleanup of expired anonymous accounts in Supabase | [pg_cron](https://github.com/citusdata/pg_cron) · [PostgreSQL License](https://github.com/citusdata/pg_cron/blob/main/LICENSE) |

@@ -1,51 +1,59 @@
-# Draft Devpost submission
+# Plant Observations · CrackleHacks 2026
 
-**Plant Observations** · [Live judging demo](https://plant-observations.pages.dev/?demo=1) · [Source code](https://github.com/hase0508/plant-observations)
+**[Try the judging demo](https://plant-observations.pages.dev/?demo=1)** · [Source code](https://github.com/hase0508/plant-observations)
+
+No sign-in, installation or API key is required. Open **Camera**, choose a plant photo and select **Identify plant**. Pick a candidate or leave the plant unidentified, then save it to your field guide. You can also try a sample photo with an example result.
 
 ## Inspiration
 
-We wanted to make everyday plant discoveries easy to record and explore. A single photograph can become part of a personal field guide and a map of observations, helping people connect with the plants around them.
+I wanted to make noticing plants part of an everyday walk. What grows near my home? Where else have people spotted the same species? Plant Observations turns those questions into a game of discovery, with a personal field guide and an interactive map.
 
 ## What it does
 
-The application lets people explore observations on an interactive map, photograph plants, review species identification candidates, and record the observation with an approximate location and growing condition. Each user can build a field guide, save other observations, and suggest corrections. Species-specific groups change with map zoom, and filters allow exploration by plant species and observation period.
+Take a photo or choose one from your device. Pl@ntNet suggests possible species, and you decide what to record. You can add the observation date, whether the plant grew wild or was cultivated, and an approximate location. You can also hide the location to protect your privacy or a sensitive habitat.
+
+The map groups nearby observations of the same species. Zoom in to see individual sightings, or filter by species and observation period. Each observation earns 10 XP, with 20 more for the first time you record a species. Every 100 XP adds a level.
+
+You can like a sighting, bookmark it or suggest a correction. When a matching article is available, the species page shows a short description and a link to Wikipedia.
 
 ## How we built it
 
-We started on December 22, 2026, with hand-drawn sketches of the mobile map, camera and field guide. We built the interface with HTML, CSS, JavaScript and Leaflet, using Codex for development assistance. The backend uses Supabase PostgreSQL, Auth, Storage and Edge Functions. Pl@ntNet suggests possible species. When a species is recorded for the first time, the app looks for a sourced description. Later observations reuse the same species record.
+I started on December 22, 2026, with hand-drawn sketches of the mobile map, camera and field guide. I built the interface with HTML, CSS, JavaScript and Leaflet, with development assistance from Codex. Supabase handles the database, authentication, photo storage and server-side functions. The community app reuses species records so that repeated sightings can share the same Wikipedia description.
 
-The [HTTPS judging demo](https://plant-observations.pages.dev/?demo=1) is live on Cloudflare Pages. Open it without signing in, choose a plant photo and select **Identify plant** to try Pl@ntNet. Demo observations stay in your browser. The [community app](https://plant-observations.pages.dev/) lets signed-in users publish shared observations.
+Both versions are live on Cloudflare Pages. The judging demo starts with sample sightings. Your records, likes, bookmarks, corrections and feedback stay in your browser. Live identification sends your chosen photo to Pl@ntNet, and the demo looks up species information by scientific name on English Wikipedia.
+
+The [community app](https://plant-observations.pages.dev/) lets signed-in users publish observations and send corrections for review. New registrations are currently limited to project team members because only they can receive confirmation emails. Judges can try the demo without an account.
 
 ## Challenges
 
-Useful plant observation data must acknowledge identification uncertainty and protect sensitive locations. We use candidate scores, an unverified status, user choices regarding growing conditions, and approximate or hidden locations. Species-specific clustering helps make a dense map understandable.
+I wanted beginners to feel comfortable recording a plant even when they could not identify it. The app shows candidate scores and keeps the identification marked as unverified. It also rounds locations to the center of a 0.1° grid cell. The map shows reported sightings, so it cannot establish how abundant a species is.
 
 ## Accomplishments
 
-We tested the app on a physical smartphone and successfully uploaded a photo to the connected development version. In the public judging demo, we selected a real photo in a browser and received five Pl@ntNet candidates without signing in. In a separate community test, Pl@ntNet suggested Ginkgo biloba with a 95% model score, and the app retrieved a description with a source link. Automated tests covered map grouping, access control and database behavior.
+I tested the connected development version on a smartphone and successfully uploaded a photo. In the public demo, a real photo returned five Pl@ntNet candidates without sign-in. I also verified that a saved Ginkgo biloba record showed a Wikipedia description and link after a page reload. Automated tests covered map grouping, access control and database behavior.
 
 ## What we learned
 
-We learned to design a relational model that avoids repeating species information, develop a simple spatial clustering method, protect external API credentials and keep identification candidates separate from verified observations.
+I learned how to reuse species data across observations, group sightings by map scale and keep API credentials on the server. Testing real photos also showed me why the option to leave a plant unidentified matters.
 
 ## What's next
 
-We want to help reviewers assess uncertain identifications and compare observation periods. A useful next step is to show how much observation effort went into each period so that a rise in reports is easier to interpret.
+I want to help reviewers assess uncertain identifications and show how much observation effort went into each period so that a rise in reports is easier to interpret.
 
 ## Tools and credits
 
-HTML, CSS, JavaScript, Leaflet, OpenStreetMap, Natural Earth, PostgreSQL, Supabase, Cloudflare Pages, Pl@ntNet, Wikimedia, Node.js, OpenAI Codex and OpenAI image generation. See the [credits](credits.md) and [AI usage notes](ai-usage.md).
+HTML, CSS, JavaScript, Leaflet, OpenStreetMap, Natural Earth, PostgreSQL, Supabase, Cloudflare Pages, Pl@ntNet, Wikimedia, Node.js, OpenAI Codex and OpenAI image generation. See the [credits](https://github.com/hase0508/plant-observations/blob/main/docs/credits.md) and [AI usage notes](https://github.com/hase0508/plant-observations/blob/main/docs/ai-usage.md).
 
 ## 2–3 minute demo video outline
 
 | Time | Visual | Narration |
 | --- | --- | --- |
 | 0:00–0:20 | Developer introduction and a plant | "What could we learn if we recorded the plants we see every day?" |
-| 0:20–0:40 | Map, expand a group, select a species filter | "Our app turns observations into an explorable map. The groups contain records of the same species." |
+| 0:20–0:40 | Sample map, expand a group, select a species filter | "The demo starts with sample sightings. Zoom in to explore nearby records of the same species." |
 | 0:40–1:20 | Camera, real plant photo, live candidates, location review | "Pl@ntNet suggests possible species. I can choose a candidate, leave the plant unidentified, or hide the location." |
 | 1:20–1:45 | Save observation, map and field guide update | "In the judging demo, the observation stays in this browser. I can find it again in my field guide." |
-| 1:45–2:05 | Species detail, favorites, profile, period filter | "Build your field guide, explore records and return to earlier observations." |
+| 1:45–2:05 | Species detail, favorites, profile, period filter | "When an article is available, I can read about the plant on Wikipedia. Each observation earns points for my profile." |
 | 2:05–2:25 | Technical architecture and privacy | "The server keeps the Pl@ntNet key private. Community posts require sign-in and use approximate or hidden locations." |
 | 2:25–2:40 | Closing map overview | "Together, these observations can make plant discovery and participation in environmental science more accessible." |
 
-Record only features that have actually been verified. If the online path is unavailable, visibly label demonstration data and explain the current integration status.
+For the video, use a real plant photo to demonstrate live identification. The built-in sample photos display illustrative results.

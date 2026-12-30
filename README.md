@@ -12,19 +12,19 @@ No sign-in, installation, or API key required. Open the link in a browser on you
 
 **No photo handy?** Select **Use a sample plant photo** in step 1. The sample shows an example result. To try live identification, use your own photo.
 
-Open a saved observation to see a short description and **Read on Wikipedia** when an article is available. The demo looks up the scientific name in English Wikipedia and caches the result in your browser. You can also explore the map right away. Select a marker to see a sighting or zoom in on a group. Filter by species or observation period.
+Open a saved observation to see a short description and **Read on Wikipedia** when an article is available. The demo looks up the scientific name in English Wikipedia and caches the result in your browser. The map starts with sample observations. Select a marker to explore a sighting, zoom in to separate nearby records of the same species, or filter by species and observation period.
 
 ## What happens to your data?
 
-The demo saves observations, photos, likes, favorites, corrections and feedback in your browser. It creates no account and publishes nothing to the community. Live identification sends your chosen photo to Pl@ntNet and requires an internet connection. The daily limit is 20 identifications per network during judging and 50 across all demo visitors, resetting at midnight UTC.
+The demo saves observations, photos, likes, favorites, corrections and feedback in your browser. It creates no account and publishes nothing to the community. Live identification sends your chosen photo to Pl@ntNet and requires an internet connection. During judging, the daily limit is 20 identifications per network and 50 across all demo visitors, resetting at midnight UTC. People on the same Wi-Fi may share the 20 requests.
 
 ## About the project
 
-Plant Observations combines a personal field guide with a community map. The map shows reported sightings, not population density or ecological change.
+Plant Observations combines a personal field guide with a community map. The map shows reported sightings, not population density or ecological change. Each observation earns 10 XP, with 20 extra XP for each species you record for the first time. Every 100 XP adds one level.
 
 ## Community features and privacy
 
-The [community app](https://plant-observations.pages.dev/) supports email sign-in, shared observations, species pages, likes, favorites, profiles, correction requests and feedback. Public posts require an account and explicit confirmation. Supabase's default email service is limited to project team members. Configure custom SMTP for general registration.
+The [community app](https://plant-observations.pages.dev/) supports email sign-in, shared observations, species pages, likes, favorites, profiles, correction requests and feedback. Public posts require an account and explicit confirmation. **Only project team members can currently complete new registrations** because Supabase sends confirmation emails only to the project team. Judges can use the demo without registering.
 
 The browser re-encodes photos before upload, and the server strips JPEG metadata. The map uses the center of a 0.1° grid cell. Leave the location hidden for private places and sensitive species. Published photos and display names are public. Identification candidates are suggestions, not verified species records.
 

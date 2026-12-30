@@ -11,6 +11,8 @@ For a local copy connected to your own Supabase project, set `SUPABASE_URL` and 
 
 Only the Supabase publishable key belongs in the browser. Keep the Pl@ntNet key, Supabase service credentials, passwords and rate-limit secret on the server.
 
+The production demo calls the English Wikipedia API directly from the browser using the scientific name. The Pages build permits this origin in its Content Security Policy. For public email registration, [configure custom SMTP](https://supabase.com/docs/guides/auth/auth-smtp) and test delivery to an address outside the project team.
+
 ## Deployment
 
 Cloudflare Pages builds the `main` branch with `node scripts/build-pages.mjs`, using the two public environment variables above. The output directory is `dist`. The public build excludes the local administrator and developer tools.

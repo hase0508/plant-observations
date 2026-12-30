@@ -196,7 +196,7 @@ async function renderGuide() {
 async function renderDetail(id) {
   const item = await store.getObservation(id);
   const owner = user?.id === item.userId;
-  const confidence = item.confidence == null ? "" : `<p class="notice">Plant identification model score: ${Math.round(item.confidence * 100)}%. Community verification is pending.</p>`;
+  const confidence = item.confidence == null ? "" : `<p class="notice">Plant identification model score: ${Math.round(item.confidence * 100)}%. Identification is unverified.</p>`;
   return wrap(back("Back") + `<article class="detail-card">
     ${photo(item, "detail-photo")}
     <div class="detail-info"><h1>${escape(item.commonName)}</h1><em class="scientific">${escape(item.scientificName)}</em>${badges(item)}
@@ -309,18 +309,20 @@ function feedbackData(form) {
 }
 
 function renderCorrection(id) {
-  return wrap(back() + heading("Suggest a correction", "Help improve an observation. A proposal records your suggestion for review.") + `
+  const note = store.mode === "demo" ? "Your suggestion stays in this browser." : "Suggest a change for the administrator to review.";
+  return wrap(back() + heading("Suggest a correction", note) + `
     <form class="form-card" id="correctionForm" data-id="${escape(id)}">
       <div class="form-field"><label for="proposedName">Corrected scientific name (optional)</label>
         <input id="proposedName" name="proposedName" maxlength="120" placeholder="e.g. Taraxacum officinale"></div>
       <div class="form-field"><label for="proposal">Suggested change</label><textarea id="proposal" name="proposal" required maxlength="500" rows="3"></textarea></div>
       <div class="form-field"><label for="reason">Reason or evidence</label><textarea id="reason" name="reason" required maxlength="1000" rows="4"></textarea></div>
-      <button class="primary full-width">Submit suggestion</button></form>`, true);
+      <button class="primary full-width">${store.mode === "demo" ? "Save suggestion" : "Submit suggestion"}</button></form>`, true);
 }
 
 function renderAuth() {
   if (store.mode === "demo") return wrap(heading("Local demo") + empty("You're using the demo account", "A Supabase project can enable email sign-in."), true);
   return wrap(back() + heading("Join the community", "Sign in to identify, save and share your plant observations.") + `
+    <p class="notice">Only project team members can receive registration emails right now. <a href="?demo=1">Try the demo without signing in</a>.</p>
     <form id="authForm" class="form-card"><div class="form-field"><label for="authEmail">Email address</label><input type="email" id="authEmail" name="email" required autocomplete="email"></div><div class="form-field"><label for="authPassword">Password</label><input type="password" id="authPassword" name="password" required minlength="8" autocomplete="current-password"></div>
     <button class="primary full-width" name="intent" value="signin">Sign in</button><button class="secondary full-width" name="intent" value="signup" style="margin-top:9px">Create account</button></form>`, true);
 }
@@ -532,7 +534,8 @@ document.addEventListener("submit", async event => {
       const name = String(data.get("proposedName")).trim().replace(/\s+/g, " ");
       if (name && (!name.includes(" ") || !/^[\p{L}][\p{L} .\-×]+$/u.test(name))) throw new Error("Enter a scientific name with at least two words.");
       await store.proposeCorrection(form.dataset.id, proposal, reason, name || null);
-      toast("Correction request submitted."); return navigate("detail", form.dataset.id, false);
+      toast(store.mode === "demo" ? "Suggestion saved in this browser." : "Correction request submitted.");
+      return navigate("detail", form.dataset.id, false);
     }
     if (form.id === "authForm") {
       const email = String(data.get("email")), password = String(data.get("password"));
