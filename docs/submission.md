@@ -1,6 +1,6 @@
 # Draft Devpost submission
 
-**Working title:** Plant observations (final title to be chosen by the developer).
+**Plant Observations** · [Live judging demo](https://plant-observations.pages.dev/?demo=1) · [Source code](https://github.com/hase0508/plant-observations)
 
 ## Inspiration
 
@@ -12,9 +12,9 @@ The application lets people explore observations on an interactive map, photogra
 
 ## How we built it
 
-The interface was designed from original hand-drawn mobile screen sketches and implemented with HTML, CSS, JavaScript, and Leaflet. The architecture separates individual observations from shared plant species records. The backend uses Supabase PostgreSQL, Auth, Storage, and Edge Functions. Pl@ntNet supplies plant identification candidates. The first registration of a species claims its shared record and attempts to obtain source-attributed information; subsequent registrations reuse the record.
+We started on December 22, 2026, with hand-drawn sketches of the mobile map, camera and field guide. We built the interface with HTML, CSS, JavaScript and Leaflet, using Codex for development assistance. The backend uses Supabase PostgreSQL, Auth, Storage and Edge Functions. Pl@ntNet suggests possible species. When a species is recorded for the first time, the app looks for a sourced description. Later observations reuse the same species record.
 
-The offline demo uses clearly labeled sample observations and a local browser database. The connected development app also processes real photographs through the recognition service and stores observations in a shared PostgreSQL database. We verified both server-side integration and the browser-based workflow.
+The [HTTPS judging demo](https://plant-observations.pages.dev/?demo=1) is live on Cloudflare Pages. Open it without signing in, choose a plant photo and select **Identify plant** to try Pl@ntNet. Demo observations stay in your browser. The [community app](https://plant-observations.pages.dev/) lets signed-in users publish shared observations.
 
 ## Challenges
 
@@ -22,7 +22,7 @@ Useful plant observation data must acknowledge identification uncertainty and pr
 
 ## Accomplishments
 
-The app implements an observation map, photo selection and confirmation flow, a field guide, individual and species details, favorites, likes and profiles. Automated tests validated core logic and database behavior. Live tests demonstrated recognition, authenticated posting, species reuse, authorization checks, and removal of test observations. A Ginkgo photograph was identified as a candidate with a 95% model score, then the app retrieved source-linked species information.
+We tested the app on a physical smartphone and successfully uploaded a photo to the connected development version. In the public judging demo, we selected a real photo in a browser and received five Pl@ntNet candidates without signing in. In a separate community test, Pl@ntNet suggested Ginkgo biloba with a 95% model score, and the app retrieved a description with a source link. Automated tests covered map grouping, access control and database behavior.
 
 ## What we learned
 
@@ -30,11 +30,11 @@ We learned to design a relational model that avoids repeating species informatio
 
 ## What's next
 
-Publish an externally accessible HTTPS demo and validate the full flow on physical smartphones. Later, explore expert review, regional invasive-species sources, more informative period comparison, and methods to account for differences in observation effort. The system may support environmental research by collecting observations for further review.
+We want to help reviewers assess uncertain identifications and compare observation periods. A useful next step is to show how much observation effort went into each period so that a rise in reports is easier to interpret.
 
 ## Tools and credits
 
-HTML, CSS, JavaScript, Leaflet, OpenStreetMap, Natural Earth, PostgreSQL, Supabase, Pl@ntNet, Wikimedia, Node.js, OpenAI Codex and OpenAI image generation. See `docs/credits.md` and `docs/ai-usage.md`.
+HTML, CSS, JavaScript, Leaflet, OpenStreetMap, Natural Earth, PostgreSQL, Supabase, Cloudflare Pages, Pl@ntNet, Wikimedia, Node.js, OpenAI Codex and OpenAI image generation. See the [credits](credits.md) and [AI usage notes](ai-usage.md).
 
 ## 2–3 minute demo video outline
 
@@ -42,10 +42,10 @@ HTML, CSS, JavaScript, Leaflet, OpenStreetMap, Natural Earth, PostgreSQL, Supaba
 | --- | --- | --- |
 | 0:00–0:20 | Developer introduction and a plant | "What could we learn if we recorded the plants we see every day?" |
 | 0:20–0:40 | Map, expand a group, select a species filter | "Our app turns observations into an explorable map. The groups contain records of the same species." |
-| 0:40–1:20 | Camera, real plant photo, live candidates if verified, location review | "Identify possible species, check the result, and share an approximate observation location." |
-| 1:20–1:45 | Publish, map and field guide update | "Every observation links to a shared species record. We retrieve species information on its first registration and reuse it." |
+| 0:40–1:20 | Camera, real plant photo, live candidates, location review | "Pl@ntNet suggests possible species. I can choose a candidate, leave the plant unidentified, or hide the location." |
+| 1:20–1:45 | Save observation, map and field guide update | "In the judging demo, the observation stays in this browser. I can find it again in my field guide." |
 | 1:45–2:05 | Species detail, favorites, profile, period filter | "Build your field guide, explore records and return to earlier observations." |
-| 2:05–2:25 | Technical architecture and privacy | "An authenticated backend protects API credentials and stores observations without exact GPS coordinates." |
+| 2:05–2:25 | Technical architecture and privacy | "The server keeps the Pl@ntNet key private. Community posts require sign-in and use approximate or hidden locations." |
 | 2:25–2:40 | Closing map overview | "Together, these observations can make plant discovery and participation in environmental science more accessible." |
 
 Record only features that have actually been verified. If the online path is unavailable, visibly label demonstration data and explain the current integration status.
