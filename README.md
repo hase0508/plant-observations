@@ -16,7 +16,7 @@ You can also explore the map right away. Select a marker to see a sighting or zo
 
 ## What happens to your data?
 
-The demo saves observations, photos, likes, favorites, corrections and feedback in your browser. It creates no account and publishes nothing to the community. Live identification sends your chosen photo to Pl@ntNet and requires an internet connection. The daily limit is five identifications per network and 50 across all demo visitors, resetting at midnight UTC.
+The demo saves observations, photos, likes, favorites, corrections and feedback in your browser. It creates no account and publishes nothing to the community. Live identification sends your chosen photo to Pl@ntNet and requires an internet connection. The daily limit is 20 identifications per network during judging and 50 across all demo visitors, resetting at midnight UTC.
 
 ## About the project
 

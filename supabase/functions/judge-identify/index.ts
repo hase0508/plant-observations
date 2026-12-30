@@ -24,7 +24,7 @@ Deno.serve(handler(async request => {
   const bytes = sanitizeJpeg(await photo.arrayBuffer());
   const admin = serverClient();
   const network = await networkScope(request);
-  for (const [scope, limit] of [[network, 5], ["identify:guests", 50], ["identify:global", 450]] as const) {
+  for (const [scope, limit] of [[network, 20], ["identify:guests", 50], ["identify:global", 450]] as const) {
     const allowed = checked(await admin.rpc("consume_quota", { p_scope: scope, p_limit: limit }));
     if (!allowed) throw new ApiError("Daily demo limit reached. Try a sample photo or enter a name.", 429);
   }
